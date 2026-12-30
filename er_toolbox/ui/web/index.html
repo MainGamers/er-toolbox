@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="app.title">全成就指引工具-艾尔登法环</title>
+  <link rel="stylesheet" href="styles.css?v=ui2" />
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Custom Frameless Title Bar -->
+    <header class="titlebar pywebview-drag-region" id="titlebar">
+      <div class="titlebar-brand">
+        <img class="brand-logo" src="assets/app_logo.png" alt="Logo" />
+        <span class="brand-title" data-i18n="app.title">全成就指引工具-艾尔登法环</span>
+        <span class="brand-version" id="app-version">v0.0.1</span>
+      </div>
+
+      <div class="titlebar-right no-drag">
+        <div class="save-pill" id="save-status-pill" data-i18n-title="title.save_pill">
+          <button class="save-pill-main" id="btn-goto-save" type="button">
+            <span class="status-dot" id="save-status-dot"></span>
+            <span class="save-pill-text" id="save-status-label" data-i18n="title.save_detecting">检测存档中…</span>
+          </button>
+          <button class="save-pill-refresh" id="btn-refresh" type="button" data-i18n-title="title.refresh">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+        </div>
+
+        <!-- Custom Character Picker (DS3 Style) -->
+        <div class="char-picker" id="char-picker">
+          <button class="char-btn" id="char-btn" type="button" data-i18n-title="title.char_switch">
+            <span class="char-btn-text" id="char-btn-text" data-i18n="title.char_scan">扫描角色…</span>
+            <svg class="chev" viewBox="0 0 16 16" width="12" height="12"><path fill="currentColor" d="M4.2 6.2a.75.75 0 0 1 1.06 0L8 8.94l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L4.2 7.26a.75.75 0 0 1 0-1.06z"/></svg>
+          </button>
+          <div class="char-dropdown hidden" id="char-dropdown"></div>
+        </div>
+
+        <button class="tb-pill tb-pill-gold" id="btn-mini-hud" type="button" data-i18n-title="title.mini_tip">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="6" width="6" height="5" rx="1"/></svg>
+          <span data-i18n="title.mini">浮窗 F8</span>
+        </button>
+
+        <div class="win-controls">
+          <button class="win-btn" id="win-min" type="button" data-i18n-title="title.minimize">
+            <svg viewBox="0 0 12 12" width="11" height="11"><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <button class="win-btn" id="win-max" type="button" data-i18n-title="title.maximize">
+            <svg viewBox="0 0 12 12" width="11" height="11"><rect x="1.6" y="1.6" width="8.8" height="8.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button class="win-btn win-btn-close" id="win-close" type="button" data-i18n-title="title.close">
+            <svg viewBox="0 0 12 12" width="11" height="11"><line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="1.3"/><line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="nav-list" data-i18n-aria="nav.aria">
+          <button class="nav-item active" data-nav="overview" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 3 10.7v9.3a1 1 0 0 0 1 1h5.5v-6.2h5V21H20a1 1 0 0 0 1-1v-9.3L12 3.2z"/></svg>
+            <span data-i18n="nav.home">首页</span>
+          </button>
+          <button class="nav-item" data-nav="guide" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span data-i18n="nav.guide">成就指南</span>
+          </button>
+          <button class="nav-item" data-nav="gear" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9z"/><path d="M4 10 7.5 4h3.2L12 10"/><path d="M20 10 16.5 4h-3.2L12 10"/><path d="M9 14h6"/></svg>
+            <span data-i18n="nav.gear">装备收集</span>
+          </button>
+          <button class="nav-item" data-nav="keys" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span data-i18n="nav.keys">重要物收集</span>
+          </button>
+          <button class="nav-item" data-nav="bosses" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg>
+            <span data-i18n="nav.bosses">Boss 统计</span>
+          </button>
+          <button class="nav-item" data-nav="drop" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.6A2 2 0 0 0 7 21.5h10a2 2 0 0 0 1.8-2.9L14 9.5V3"/></svg>
+            <span data-i18n="nav.drop">掉落率</span>
+          </button>
+          <button class="nav-item" data-nav="save" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span data-i18n="nav.save">存档备份</span>
+          </button>
+          <button class="nav-item" data-nav="overlay" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="6" width="6" height="5" rx="1"/></svg>
+            <span data-i18n="nav.overlay">游戏浮窗</span>
+          </button>
+          <button class="nav-item" data-nav="settings" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span data-i18n="nav.settings">设置</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="nav-item" data-nav="about" type="button">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span data-i18n="nav.about">关于</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main-stage" id="main-stage">
+        <!-- PAGE: OVERVIEW -->
+        <section class="page active" id="page-overview">
+          <div class="hero-card">
+            <div class="hero-top">
+              <div>
+                <h1 class="er-logo">ELDEN <span class="er-gold">RING</span></h1>
+                <p class="hero-subtitle" data-i18n="hero.subtitle">交界地全成就 · 一站式收集指引与离线辅助工具</p>
+              </div>
+              <button class="launch-btn" id="btn-launch-game" type="button" disabled>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8.4 5.2a1 1 0 0 1 1.52-.86l10.1 6.3a1 1 0 0 1 0 1.72l-10.1 6.3A1 1 0 0 1 8.4 17.8V5.2z"/></svg>
+                <span data-i18n="ov.launch_game">启动游戏</span>
+              </button>
+            </div>
+
+            <div class="completion-panel">
+              <div class="completion-main">
+                <img class="trophy-img" src="assets/icon_trophy.svg" alt="Trophy" />
+                <div class="completion-info">
+                  <div class="muted-label" data-i18n="ov.completion">Steam 成就完成度</div>
+                  <div class="pct-row">
+                    <span class="pct-big" id="ov-pct">0.0%</span>
+                    <span class="pct-frac" id="ov-frac">(0 / 42)</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" id="ov-bar" style="width:0%"></div></div>
+                </div>
+              </div>
+              <div class="completion-stats">
+                <button class="stat-box" id="btn-ov-done" type="button">
+                  <span class="stat-label" data-i18n="ov.done">已完成</span>
+                  <strong class="stat-val gold" id="ov-done">0</strong>
+                </button>
+                <button class="stat-box" id="btn-ov-todo" type="button">
+                  <span class="stat-label" data-i18n="ov.todo">未完成</span>
+                  <strong class="stat-val" id="ov-todo">42</strong>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <button class="quick-card" data-jump="gear" type="button">
+              <div class="quick-head"><span data-i18n="ov.stat_gear">核心装备收集</span><span class="arrow">›</span></div>
+              <div class="quick-val" id="ov-gear-val">0 / 0</div>
+              <div class="mini-bar"><div class="mini-fill" id="ov-gear-bar"></div></div>
+            </button>
+            <button class="quick-card" data-jump="keys" type="button">
+              <div class="quick-head"><span data-i18n="ov.stat_keys">重要物收集</span><span class="arrow">›</span></div>
+              <div class="quick-val" id="ov-keys-val">0 / 0</div>
+              <div class="mini-bar"><div class="mini-fill" id="ov-keys-bar"></div></div>
+            </button>
+            <button class="quick-card" data-jump="bosses" type="button">
+              <div class="quick-head"><span data-i18n="ov.stat_bosses">Boss 战胜统计</span><span class="arrow">›</span></div>
+              <div class="quick-val" id="ov-boss-val">0 / 0</div>
+              <div class="mini-bar"><div class="mini-fill" id="ov-boss-bar"></div></div>
+            </button>
+            <button class="quick-card" data-jump="drop" type="button">
+              <div class="quick-head"><span data-i18n="ov.stat_drop">离线掉落助手</span><span class="arrow">›</span></div>
+              <div class="quick-val" id="ov-drop-val">—</div>
+            </button>
+            <button class="quick-card" data-jump="save" type="button">
+              <div class="quick-head"><span data-i18n="ov.stat_save">本地存档快照</span><span class="arrow">›</span></div>
+              <div class="quick-val" id="ov-save-val">0</div>
+            </button>
+          </div>
+
+          <div class="panel" id="ov-pinned-card">
+            <div class="panel-head">
+              <h2 data-i18n="ov.pinned_title">当前追踪目标（同步迷你浮窗 F8/F10）</h2>
+              <button class="ghost-btn compact-btn" data-jump="guide" type="button" data-i18n="ov.pinned_btn">在成就指南中查看</button>
+            </div>
+            <div id="ov-pinned-body" class="pinned-body"></div>
+          </div>
+        </section>
+
+        <!-- PAGE: ACHIEVEMENT GUIDE -->
+        <section class="page" id="page-guide">
+          <div class="page-header">
+            <h2 data-i18n="guide.title">全成就指南（42 项）</h2>
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="guide-search" class="search-input" data-i18n-placeholder="guide.search" />
+              <button class="search-clear hidden" id="guide-search-clear" type="button">✕</button>
+            </div>
+          </div>
+          <div class="filter-bar" id="guide-filters">
+            <button class="chip active" data-filter="all" data-i18n="guide.filter_all">全部</button>
+            <button class="chip" data-filter="todo" data-i18n="guide.filter_todo">未完成</button>
+            <button class="chip" data-filter="done" data-i18n="guide.filter_done">已完成</button>
+            <button class="chip" data-filter="collection" data-i18n="guide.filter_collection">传说收集</button>
+            <button class="chip" data-filter="boss" data-i18n="guide.filter_boss">Boss 战</button>
+            <button class="chip" data-filter="ending" data-i18n="guide.filter_ending">结局</button>
+          </div>
+          <div class="split-view">
+            <div class="list-pane" id="guide-list"></div>
+            <div class="detail-pane" id="guide-detail"></div>
+          </div>
+        </section>
+
+        <!-- PAGE: EQUIPMENT -->
+        <section class="page" id="page-gear">
+          <div class="page-header">
+            <h2 data-i18n="gear.title">核心装备与传说收集</h2>
+            <div class="header-actions">
+              <label class="toggle-inline">
+                <input class="gold-checkbox" type="checkbox" id="gear-only-missing" />
+                <span data-i18n="gear.only_missing">仅看未收集</span>
+              </label>
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="gear-search" class="search-input" data-i18n-placeholder="gear.search" />
+                <button class="search-clear hidden" id="gear-search-clear" type="button">✕</button>
+              </div>
+            </div>
+          </div>
+          <div class="filter-toolbar">
+            <div class="filter-bar" id="gear-filters">
+              <button class="chip active" data-cat="all" data-i18n="gear.cat_all">全部</button>
+              <button class="chip" data-cat="weapon" data-i18n="gear.cat_weapon">武器</button>
+              <button class="chip" data-cat="shield" data-i18n="gear.cat_shield">盾牌</button>
+              <button class="chip" data-cat="catalyst" data-i18n="gear.cat_catalyst">法杖/圣印记</button>
+              <button class="chip" data-cat="talisman" data-i18n="gear.cat_talisman">护符</button>
+              <button class="chip" data-cat="ash" data-i18n="gear.cat_ash">骨灰</button>
+              <button class="chip" data-cat="armor" data-i18n="gear.cat_armor">防具</button>
+            </div>
+            <div class="grid-summary" id="gear-summary"></div>
+          </div>
+          <div class="card-grid" id="gear-grid"></div>
+        </section>
+
+        <!-- PAGE: KEY ITEMS -->
+        <section class="page" id="page-keys">
+          <div class="page-header">
+            <h2 data-i18n="keys.title">重要物收集</h2>
+            <div class="header-actions">
+              <label class="toggle-inline">
+                <input class="gold-checkbox" type="checkbox" id="keys-only-missing" />
+                <span data-i18n="keys.only_missing">仅看未收集</span>
+              </label>
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="keys-search" class="search-input" data-i18n-placeholder="keys.search" />
+                <button class="search-clear hidden" id="keys-search-clear" type="button">✕</button>
+              </div>
+            </div>
+          </div>
+          <div class="filter-toolbar">
+            <div class="filter-bar" id="keys-filters">
+              <button class="chip active" data-cat="all" data-i18n="keys.cat_all">全部</button>
+              <button class="chip" data-cat="great_rune" data-i18n="keys.cat_great_rune">大卢恩</button>
+              <button class="chip" data-cat="upgrade" data-i18n="keys.cat_upgrade">核心强化</button>
+              <button class="chip" data-cat="bell" data-i18n="keys.cat_bell">矿工与铃兰铃珠</button>
+              <button class="chip" data-cat="key" data-i18n="keys.cat_key">符节与钥匙</button>
+              <button class="chip" data-cat="whetblade" data-i18n="keys.cat_whetblade">砥石刀</button>
+              <button class="chip" data-cat="tome" data-i18n="keys.cat_tome">卷轴/祷告书</button>
+              <button class="chip" data-cat="dlc" data-i18n="keys.cat_dlc">DLC 关键物</button>
+            </div>
+            <div class="grid-summary" id="keys-summary"></div>
+          </div>
+          <div class="card-grid" id="keys-grid"></div>
+        </section>
+
+        <!-- PAGE: BOSSES -->
+        <section class="page" id="page-bosses">
+          <div class="page-header">
+            <h2 data-i18n="boss.title">Boss 战胜统计</h2>
+            <div class="header-actions">
+              <label class="toggle-inline">
+                <input class="gold-checkbox" type="checkbox" id="boss-only-remaining" />
+                <span data-i18n="boss.only_remaining">仅看未战胜</span>
+              </label>
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="boss-search" class="search-input" data-i18n-placeholder="boss.search" />
+                <button class="search-clear hidden" id="boss-search-clear" type="button">✕</button>
+              </div>
+            </div>
+          </div>
+          <div class="filter-toolbar">
+            <div class="filter-bar" id="boss-filters">
+              <button class="chip active" data-group="all" data-i18n="boss.group_all">全部</button>
+              <button class="chip" data-group="remembrance" data-i18n="boss.group_remembrance">本体追忆</button>
+              <button class="chip" data-group="major" data-i18n="boss.group_major">成就大 Boss</button>
+              <button class="chip" data-group="dlc_sote" data-i18n="boss.group_dlc_sote">黄金树幽影 DLC</button>
+            </div>
+            <div class="grid-summary" id="boss-summary"></div>
+          </div>
+          <div class="card-grid" id="boss-grid"></div>
+        </section>
+
+        <!-- PAGE: DROP HELPER -->
+        <section class="page" id="page-drop">
+          <div class="drop-hero">
+            <div class="drop-hero-inner">
+              <div class="drop-hero-left">
+                <div class="drop-breadcrumb">
+                  <span data-i18n="drop.breadcrumb_root">工具箱</span>
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span class="gold-text" data-i18n="drop.breadcrumb_cur">掉落率工具</span>
+                </div>
+                <div class="drop-title-line">
+                  <svg class="drop-title-icon gold-text" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.6A2 2 0 0 0 7 21.5h10a2 2 0 0 0 1.8-2.9L14 9.5V3"/></svg>
+                  <h2 class="drop-hero-title" data-i18n="drop.hero_title">掉落率工具</h2>
+                  <span class="mini-tag tag-danger" data-i18n="drop.offline_only">仅限离线</span>
+                </div>
+                <p class="drop-hero-subtitle" data-i18n="drop.hero_subtitle">按类别分别控制装备掉落、卢恩拾取与 Boss 追忆数量，点击任意分类卡片可展开调节详细参数。</p>
+                <div class="drop-live-status" id="drop-live-status">
+                  <span class="muted-label" data-i18n="drop.current_status">当前游戏文件</span>
+                  <span class="mini-tag tag-muted" id="drop-file-status" data-i18n="drop.status_vanilla">当前是原版配置</span>
+                  <span class="mini-tag tag-muted" id="drop-game-status" data-i18n="drop.game_closed">游戏未运行</span>
+                </div>
+              </div>
+              <div class="drop-hero-actions">
+                <button class="drop-hero-ghost-btn" id="btn-drop-restore" type="button">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span data-i18n="drop.restore_simple">恢复原版</span>
+                </button>
+                <button class="drop-gold-solid-btn" id="btn-drop-apply" type="button" data-i18n="drop.apply_changes">应用修改</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="path-inline-bar hidden" id="drop-path-bar">
+            <span class="path-inline-label" data-i18n="drop.path_label">regulation.bin 路径</span>
+            <input class="text-input mono-input" id="drop-reg-path" type="text" data-i18n-placeholder="drop.path_placeholder" placeholder="未自动找到游戏文件时，请手动选择 regulation.bin" />
+            <button class="drop-mini-btn" id="btn-browse-reg" type="button" data-i18n="drop.browse">浏览</button>
+          </div>
+
+          <div class="drop-workspace">
+            <div class="drop-main-col">
+              <div class="drop-batch-bar">
+                <div class="drop-batch-btns">
+                  <button class="drop-primary-btn" id="btn-drop-enable-all" type="button">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span data-i18n="drop.enable_all">一键开启全部</span>
+                  </button>
+                  <button class="drop-secondary-btn" id="btn-drop-disable-all" type="button">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                    <span data-i18n="drop.disable_all">一键关闭全部</span>
+                  </button>
+                </div>
+                <div class="drop-batch-status">
+                  <span class="drop-status-dot" id="drop-global-dot"></span>
+                  <span class="muted-label" data-i18n="drop.active_status_label">当前状态:</span>
+                  <span class="drop-status-val" id="drop-global-status" data-i18n="drop.active_none">未启用</span>
+                  <span class="drop-busy-pill muted-label hidden" id="drop-busy-hint" data-i18n="drop.ready">就绪</span>
+                </div>
+              </div>
+
+              <div class="drop-cat-list">
+                <article class="drop-cat-card" data-cat="enemy">
+                  <div class="drop-cat-head">
+                    <button class="drop-cat-trigger" type="button" aria-expanded="false">
+                      <svg class="drop-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                      <div class="drop-cat-icon icon-enemy">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
+                      </div>
+                      <div class="drop-cat-meta">
+                        <div class="drop-cat-title-row">
+                          <h3 class="drop-cat-title" data-i18n="drop.cat_enemy_title">100% 装备掉落</h3>
+                          <span class="drop-summary-pill" id="summary-enemy" data-i18n="drop.default_rate">默认</span>
+                        </div>
+                        <span class="drop-cat-desc" data-i18n="drop.cat_enemy_desc">移除本体与 DLC 常规敌人空掉落槽，击杀 100% 必定掉落武器、防具、护符或材料（保留原版权重）</span>
+                      </div>
+                    </button>
+                    <div class="drop-cat-controls">
+                      <button class="drop-expand-hint" type="button" data-i18n="drop.expand_params">展开参数</button>
+                      <button class="drop-switch" id="switch-drop-enemy" data-cat="enemy" type="button" role="switch" aria-checked="false" aria-label="100% 装备掉落">
+                        <span class="drop-switch-knob"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="drop-cat-panel" hidden>
+                    <div class="drop-panel-row">
+                      <div class="drop-chip-group">
+                        <span class="drop-param-label" data-i18n="drop.cat_mode_label">掉落模式:</span>
+                        <span class="drop-param-chip active" data-i18n="drop.cat_enemy_summary">100% 必掉</span>
+                      </div>
+                    </div>
+                    <p class="drop-panel-note" data-i18n="drop.cat_enemy_note">仅修改 ItemLotParam_enemy 中可重复怪物掉落组的空槽，不改动宝箱、尸体、剧情与 Boss 一次性奖励。</p>
+                  </div>
+                </article>
+
+                <article class="drop-cat-card" data-cat="rune">
+                  <div class="drop-cat-head">
+                    <button class="drop-cat-trigger" type="button" aria-expanded="false">
+                      <svg class="drop-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                      <div class="drop-cat-icon icon-rune">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                      </div>
+                      <div class="drop-cat-meta">
+                        <div class="drop-cat-title-row">
+                          <h3 class="drop-cat-title" data-i18n="drop.cat_rune_title">卢恩数量拾取</h3>
+                          <span class="drop-summary-pill" id="summary-rune" data-i18n="drop.default_rate">默认</span>
+                        </div>
+                        <span class="drop-cat-desc" data-i18n="drop.cat_rune_desc">自定义地图尸体、宝箱与怪物掉落的 32 种消耗型卢恩拾取倍率（×10 / ×50 / ×99 或自定义）</span>
+                      </div>
+                    </button>
+                    <div class="drop-cat-controls">
+                      <button class="drop-expand-hint" type="button" data-i18n="drop.expand_params">展开参数</button>
+                      <button class="drop-switch" id="switch-drop-rune" data-cat="rune" type="button" role="switch" aria-checked="false" aria-label="卢恩数量拾取">
+                        <span class="drop-switch-knob"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="drop-cat-panel" hidden>
+                    <div class="drop-panel-row">
+                      <div class="drop-chip-group">
+                        <span class="drop-param-label" data-i18n="drop.cat_rune_mult_label">拾取倍率:</span>
+                        <div class="drop-qty-pills" id="drop-rune-mult-segments">
+                          <button class="drop-param-chip rune-mult-btn" data-rune-mult="10" type="button">×10</button>
+                          <button class="drop-param-chip rune-mult-btn" data-rune-mult="50" type="button">×50</button>
+                          <button class="drop-param-chip rune-mult-btn active" data-rune-mult="99" type="button">×99</button>
+                        </div>
+                        <input class="text-input drop-qty-input" id="drop-rune-multiplier" type="number" min="2" max="99" value="99" aria-label="自定义卢恩倍率" />
+                      </div>
+                    </div>
+                    <p class="drop-panel-note" data-i18n="drop.cat_rune_scope">生效范围: 本体 21 种黄金/稀人/英雄/王之/交界地卢恩 + DLC 11 种破碎/幽影之地/无名英雄/玛莉卡/蕾妲卢恩（支持 2～99 倍，单次上限 99），保留拾取旗标与掉率。</p>
+                  </div>
+                </article>
+
+                <article class="drop-cat-card" data-cat="boss-rem">
+                  <div class="drop-cat-head">
+                    <button class="drop-cat-trigger" type="button" aria-expanded="false">
+                      <svg class="drop-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                      <div class="drop-cat-icon icon-boss-rem">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15 8.5L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L9 8.5L12 2Z"/></svg>
+                      </div>
+                      <div class="drop-cat-meta">
+                        <div class="drop-cat-title-row">
+                          <h3 class="drop-cat-title" data-i18n="drop.cat_boss_rem_title">Boss 追忆获取（大卢恩/追忆）</h3>
+                          <span class="drop-summary-pill" id="summary-boss-rem" data-i18n="drop.default_rate">默认</span>
+                        </div>
+                        <span class="drop-cat-desc" data-i18n="drop.cat_boss_rem_desc">自定义本体 15 位与 DLC 10 位 Boss 掉落的追忆数量（×2 / ×10 / ×50 / ×99 或自定义），单周目一次换齐 Boss 装备</span>
+                      </div>
+                    </button>
+                    <div class="drop-cat-controls">
+                      <button class="drop-expand-hint" type="button" data-i18n="drop.expand_params">展开参数</button>
+                      <button class="drop-switch" id="switch-drop-boss-rem" data-cat="boss-rem" type="button" role="switch" aria-checked="false" aria-label="Boss 追忆获取">
+                        <span class="drop-switch-knob"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="drop-cat-panel" hidden>
+                    <div class="drop-panel-row">
+                      <div class="drop-chip-group">
+                        <span class="drop-param-label" data-i18n="drop.cat_boss_rem_rate_label">获取倍率:</span>
+                        <div class="drop-qty-pills" id="drop-boss-rem-mult-segments">
+                          <button class="drop-param-chip boss-rem-mult-btn active" data-boss-rem-mult="2" type="button">×2</button>
+                          <button class="drop-param-chip boss-rem-mult-btn" data-boss-rem-mult="10" type="button">×10</button>
+                          <button class="drop-param-chip boss-rem-mult-btn" data-boss-rem-mult="50" type="button">×50</button>
+                          <button class="drop-param-chip boss-rem-mult-btn" data-boss-rem-mult="99" type="button">×99</button>
+                        </div>
+                        <input class="text-input drop-qty-input" id="drop-boss-rem-multiplier" type="number" min="2" max="99" value="2" aria-label="自定义 Boss 追忆倍率" />
+                      </div>
+                    </div>
+                    <p class="drop-panel-note" data-i18n="drop.cat_boss_rem_scope">生效范围: 本体 15 种 + 黄金树幽影 DLC 10 种共 25 种 Boss 追忆（支持 2～99 倍，单次上限 99）。注：赐福装备用的大卢恩道具上限为 1，不在修改范围内。</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <aside class="drop-side-col">
+              <div class="drop-guide-card">
+                <div class="drop-guide-section">
+                  <div class="drop-guide-head">
+                    <svg class="gold-text" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <h3 data-i18n="drop.guide_title">功能说明</h3>
+                  </div>
+                  <p class="drop-guide-text" data-i18n="drop.guide_body">三类掉落修改相互独立、互不干扰。可单独开启某一类，或点击卡片展开调节倍率，调整后点击「应用修改」写入游戏配置。</p>
+                </div>
+
+                <div class="drop-guide-divider"></div>
+
+                <div class="drop-guide-section">
+                  <div class="drop-guide-head">
+                    <svg class="gold-text" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+                    <h3 data-i18n="drop.tips_title">使用提示</h3>
+                  </div>
+                  <ul class="drop-tips-list">
+                    <li>
+                      <svg class="drop-tip-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span data-i18n="drop.tip_1">100% 装备掉落、卢恩拾取与 Boss 追忆为独立分类，可自由组合开启</span>
+                    </li>
+                    <li>
+                      <svg class="drop-tip-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span data-i18n="drop.tip_2">《艾尔登法环》带 EAC 反作弊，请退出游戏并保持离线或使用 Mod Engine 2，联机前务必点「恢复原版」</span>
+                    </li>
+                    <li>
+                      <svg class="drop-tip-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span data-i18n="drop.tip_3">首次开启会自动备份原版 regulation.bin，随时可一键还原并校验 SHA-256</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="drop-guide-divider"></div>
+
+                <div class="drop-guide-section">
+                  <div class="drop-side-tools">
+                    <button class="drop-mini-btn" id="btn-drop-gen" type="button" data-i18n="drop.btn_generate">仅生成 Mod Engine 2 包</button>
+                    <button class="drop-mini-btn" id="btn-drop-out" type="button" data-i18n="drop.btn_open_out">打开输出目录</button>
+                    <button class="drop-mini-btn" id="btn-drop-toggle-path" type="button" data-i18n="drop.change_path">更改文件路径</button>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- PAGE: SAVE BACKUP (Refactored to DS3 Two-Column Studio Layout) -->
+        <section class="page" id="page-save">
+          <div class="page-head">
+            <div class="page-head-left">
+              <div class="page-title-line">
+                <svg class="page-title-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <h2 class="page-title" data-i18n="save.title">本地存档备份管理（ER0000.sl2）</h2>
+              </div>
+              <p class="page-subtitle" data-i18n="save.subtitle">创建独立本地快照，支持一键命名、SHA-256 校验与确认后完整覆盖还原（适合三结局多周目保护）</p>
+            </div>
+          </div>
+
+          <!-- Top Paths Panel -->
+          <div class="panel path-panel">
+            <div class="path-grid">
+              <div class="path-field">
+                <label class="path-field-label" for="save-live-path" data-i18n="save.live_label">游戏存档文件路径</label>
+                <div class="path-row">
+                  <input class="text-input mono-input" id="save-live-path" type="text" readonly data-i18n-placeholder="save.path_placeholder" />
+                  <button class="ghost-btn compact-btn" id="btn-browse-save" type="button" data-i18n="save.browse_save">浏览</button>
+                  <button class="ghost-btn compact-btn" id="btn-open-save-dir" type="button" data-i18n="save.open_dir">打开目录</button>
+                </div>
+              </div>
+
+              <div class="path-field">
+                <label class="path-field-label" for="save-backup-dir" data-i18n="save.backup_dir_label">本地备份存放目录</label>
+                <div class="path-row">
+                  <input class="text-input mono-input" id="save-backup-dir" type="text" readonly />
+                  <button class="ghost-btn compact-btn" id="btn-browse-bakdir" type="button" data-i18n="save.browse_dir">更改</button>
+                  <button class="ghost-btn compact-btn" id="btn-open-bakdir" type="button" data-i18n="save.open_dir">打开目录</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Studio Grid -->
+          <div class="studio-grid">
+            <div class="studio-left">
+              <div class="panel named-backup-bar">
+                <svg class="gold-text" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <input class="text-input" id="save-snap-name" type="text" data-i18n-placeholder="save.snap_name_ph" />
+                <button class="gold-solid-btn" id="btn-create-snap" type="button" data-i18n="save.btn_create">创建备份</button>
+              </div>
+
+              <div class="panel preset-list-panel">
+                <div class="backup-rows" id="save-snapshots-list"></div>
+              </div>
+            </div>
+
+            <div class="studio-right">
+              <article class="panel side-card">
+                <div class="card-header">
+                  <div class="card-title">
+                    <svg class="card-title-icon gold-text" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span data-i18n="save.detail_title">备份详情</span>
+                  </div>
+                  <span class="mini-tag tag-ok hidden" id="snapshot-detail-auto-tag" data-i18n="save.auto_protect">自动保护</span>
+                </div>
+
+                <div class="snapshot-detail-box" id="snapshot-detail-box">
+                  <div class="snapshot-detail-name" id="detail-bk-name" data-i18n="save.no_snapshot">尚未选择或创建本地快照</div>
+                  <div class="snapshot-detail-meta" id="detail-bk-meta" data-i18n="save.no_snapshot_hint">填写名称后点击「创建备份」；不填名称也会自动命名并备份当前存档。</div>
+                  <div class="snapshot-detail-hash hidden" id="detail-bk-hash"></div>
+                </div>
+
+                <p class="safety-note" data-i18n="save.safety">
+                  应用备份会完整覆盖当前游戏存档，恢复前会自动为当前存档创建保护快照。请先完全退出游戏，再确认应用。
+                </p>
+
+                <button class="gold-solid-btn full-width-btn" id="btn-apply-selected-bk" type="button" disabled data-i18n="save.btn_apply">
+                  应用此备份
+                </button>
+
+                <div class="btn-row compact-gap" style="margin-top: 8px;">
+                  <button class="ghost-btn compact-btn flex-1-btn" id="btn-reveal-selected-bk" type="button" disabled data-i18n="save.btn_reveal">打开位置</button>
+                  <button class="danger-outline-btn compact-btn" id="btn-delete-selected-bk" type="button" disabled data-i18n="save.btn_delete">删除快照</button>
+                </div>
+              </article>
+
+              <article class="panel side-card">
+                <div class="card-header compact">
+                  <div class="card-title">
+                    <svg class="card-title-icon gold-text" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span data-i18n="save.policy_title">自动备份与安全策略</span>
+                  </div>
+                </div>
+
+                <label class="policy-row">
+                  <span data-i18n="save.auto_startup">启动工具时自动备份当前存档</span>
+                  <input class="gold-checkbox" id="chk-auto-startup" type="checkbox" />
+                </label>
+                <label class="policy-row">
+                  <span data-i18n="save.lock_running">游戏运行中锁定应用备份等操作并弹出提醒（防损坏）</span>
+                  <input class="gold-checkbox" id="chk-lock-running" type="checkbox" checked />
+                </label>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE: OVERLAY -->
+        <section class="page" id="page-overlay">
+          <div class="page-head">
+            <div class="page-head-left">
+              <div class="page-title-line">
+                <svg class="page-title-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="12" y="6" width="6" height="5" rx="1"/></svg>
+                <h2 class="page-title" data-i18n="overlay.title">游戏内浮窗与无边框全屏适配</h2>
+              </div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="panel side-card">
+              <div class="card-header compact">
+                <div class="card-title" data-i18n="overlay.hotkeys_title">全局快捷键</div>
+              </div>
+              <ul class="hk-list">
+                <li data-i18n="overlay.hk_f5">F5</li>
+                <li data-i18n="overlay.hk_f6">F6</li>
+                <li data-i18n="overlay.hk_f7">F7</li>
+                <li data-i18n="overlay.hk_f8">F8</li>
+                <li data-i18n="overlay.hk_f9">F9</li>
+                <li data-i18n="overlay.hk_f10">F10</li>
+              </ul>
+              <div class="policy-group" style="margin-top:12px;">
+                <label class="policy-row">
+                  <span data-i18n="overlay.topmost">主窗口置顶</span>
+                  <input class="gold-checkbox" type="checkbox" id="chk-topmost" />
+                </label>
+                <label class="policy-row">
+                  <span data-i18n="overlay.click_through">迷你浮窗鼠标穿透</span>
+                  <input class="gold-checkbox" type="checkbox" id="chk-click-through" />
+                </label>
+              </div>
+              <div class="form-row" style="margin-top:12px;">
+                <label data-i18n="overlay.dock_side">浮窗停靠位置</label>
+                <select id="sel-dock-side" class="select-input">
+                  <option value="right" data-i18n="overlay.dock_right">右上角</option>
+                  <option value="left" data-i18n="overlay.dock_left">左上角</option>
+                </select>
+              </div>
+              <button class="gold-solid-btn full-width-btn" id="btn-overlay-mini" type="button" data-i18n="overlay.btn_mini">立即切换至迷你浮窗 (F8)</button>
+            </div>
+
+            <div class="panel side-card">
+              <div class="card-header compact">
+                <div class="card-title" data-i18n="overlay.borderless_title">无边框全屏适配</div>
+              </div>
+              <p class="muted-desc" data-i18n="overlay.borderless_desc"></p>
+              <div class="status-kv" id="overlay-setup-info"></div>
+              <div class="btn-col">
+                <button class="gold-solid-btn full-width-btn" id="btn-cfg-xml" type="button" data-i18n="overlay.btn_xml">写入 GraphicsConfig.xml</button>
+                <button class="ghost-btn full-width-btn" id="btn-apply-borderless" type="button" data-i18n="overlay.btn_apply">立即适配当前游戏窗口</button>
+                <button class="ghost-btn full-width-btn" id="btn-restore-windowed" type="button" data-i18n="overlay.btn_restore">还原游戏窗口边框</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE: SETTINGS -->
+        <section class="page" id="page-settings">
+          <div class="page-head">
+            <div class="page-head-left">
+              <div class="page-title-line">
+                <svg class="page-title-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <h2 class="page-title" data-i18n="settings.title">工具设置</h2>
+              </div>
+            </div>
+          </div>
+          <div class="panel settings-lang-card">
+            <div class="setting-row">
+              <div class="setting-label" data-i18n="settings.lang_label">界面语言</div>
+              <select id="sel-language" class="select-input" style="max-width:260px;">
+                <option value="system" data-i18n="settings.lang_system">跟随系统（默认）</option>
+                <option value="zh-CN" data-i18n="settings.lang_zh">简体中文</option>
+                <option value="ja" data-i18n="settings.lang_ja">日本語</option>
+                <option value="en" data-i18n="settings.lang_en">English</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAGE: ABOUT (DS3 Style Card) -->
+        <section class="page" id="page-about">
+          <div class="panel about-card">
+            <div class="about-hero">
+              <img class="about-logo" src="assets/app_logo.png" alt="Logo" />
+              <div>
+                <h2 class="about-title" data-i18n="app.title">全成就指引工具-艾尔登法环</h2>
+                <div class="about-ver" id="about-version">v0.0.1</div>
+                <div class="about-credit" data-i18n="about.credit">制作：MainGamers</div>
+              </div>
+            </div>
+            <div class="about-blocks">
+              <div class="about-block">
+                <h3 data-i18n="about.site_title">下载与更新</h3>
+                <p data-i18n="about.site_body">本工具由 MainGamers 制作。后续下载、更新与讨论会发布在 MainGamers 网站对应论坛。</p>
+                <button class="about-site-link" id="btn-open-maingamers" type="button">https://maingamers.com</button>
+              </div>
+              <div class="about-block">
+                <h3 data-i18n="about.readonly_title">安全说明</h3>
+                <p data-i18n="about.desc"></p>
+              </div>
+              <div class="about-block">
+                <h3 data-i18n="about.drop_title">离线掉落助手说明</h3>
+                <p data-i18n="about.principles"></p>
+              </div>
+              <div class="about-block">
+                <h3 data-i18n="about.hotkey_title">快捷键速查</h3>
+                <p data-i18n="about.hotkey_body"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Rename Snapshot Modal (DS3 Style) -->
+  <div class="modal-backdrop hidden" id="rename-modal" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <div class="card-title" id="rename-modal-title" data-i18n="modal.rename_title">重命名存档快照</div>
+        <button class="modal-close-btn" id="btn-close-rename-modal" type="button" data-i18n-title="title.close">✕</button>
+      </div>
+      <div style="margin: 12px 0 16px 0;">
+        <input class="text-input" id="input-rename-snapshot" type="text" data-i18n-placeholder="modal.rename_placeholder" />
+      </div>
+      <div class="modal-footer end">
+        <button class="ghost-btn" id="btn-cancel-rename-modal" type="button" data-i18n="modal.cancel">取消</button>
+        <button class="gold-solid-btn" id="btn-confirm-rename-modal" type="button" data-i18n="modal.save_name">保存名称</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (DS3 Style) -->
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-body">
+    <div class="modal-card modal-card-sm" id="confirm-modal-card">
+      <div class="modal-header">
+        <div class="card-title" id="confirm-modal-title"></div>
+        <button class="modal-close-btn" id="btn-close-confirm-modal" type="button" data-i18n-title="title.close">✕</button>
+      </div>
+      <p class="modal-desc" id="confirm-modal-body"></p>
+      <div class="modal-footer end">
+        <button class="ghost-btn" id="btn-cancel-confirm-modal" type="button" data-i18n="modal.cancel">取消</button>
+        <button class="gold-solid-btn" id="btn-ok-confirm-modal" type="button" data-i18n="modal.confirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="i18n.js?v=ui2"></script>
+  <script src="app.js?v=ui2"></script>
+</body>
+</html>
