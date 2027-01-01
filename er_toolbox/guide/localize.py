@@ -64,7 +64,9 @@ def status_hint(status: "AchievementStatus") -> str:
     if status.definition.collect_category:
         if status.unlocked:
             return t("hint.collect_unlocked")
-        if not status.missing and status.total_count > 0:
+        if not status.total_count:
+            return t("gear.unknown")
+        if not status.missing:
             return t("hint.collect_complete_unsynced")
         return t("hint.collect_missing", n=len(status.missing))
     return status_guide(status)

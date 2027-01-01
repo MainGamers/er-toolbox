@@ -48,7 +48,7 @@ class AchievementDef:
 # ---------------------------------------------------------------------------
 LEGENDARY_ARMAMENTS: Tuple[Collectible, ...] = (
     Collectible(
-        item_id=ITEM_TYPE_WEAPON | 2150000,
+        item_id=ITEM_TYPE_WEAPON | 2140000,
         category="armament",
         name_zh="夜与火之剑",
         name_en="Sword of Night and Flame",
@@ -58,7 +58,7 @@ LEGENDARY_ARMAMENTS: Tuple[Collectible, ...] = (
         how_ja="リエーニエ・カーリアの城館：「城館下層」から城壁を進み、下の屋根へ飛び降りて梯子を下りた先の宝箱。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_WEAPON | 3140000,
+        item_id=ITEM_TYPE_WEAPON | 3170000,
         category="armament",
         name_zh="黄金律法大剑",
         name_en="Golden Order Greatsword",
@@ -68,7 +68,7 @@ LEGENDARY_ARMAMENTS: Tuple[Collectible, ...] = (
         how_ja="聖別雪原・寄る辺の洞窟：最奥のボス「混種の聖騎士」を撃破して入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_WEAPON | 3100000,
+        item_id=ITEM_TYPE_WEAPON | 3090000,
         category="armament",
         name_zh="暗月大剑",
         name_en="Dark Moon Greatsword",
@@ -78,7 +78,7 @@ LEGENDARY_ARMAMENTS: Tuple[Collectible, ...] = (
         how_ja="月光の祭壇・マヌス・セリスの大教会：ラニイベントを完遂し、暗月の指輪をはめた後にその場で入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_WEAPON | 3160000,
+        item_id=ITEM_TYPE_WEAPON | 3150000,
         category="armament",
         name_zh="玛雷家行刑剑",
         name_en="Marais Executioner's Sword",
@@ -88,7 +88,7 @@ LEGENDARY_ARMAMENTS: Tuple[Collectible, ...] = (
         how_ja="アルター高原・日陰城：ボス「鉄茨のエレメール」を撃破して入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_WEAPON | 12080000,
+        item_id=ITEM_TYPE_WEAPON | 12200000,
         category="armament",
         name_zh="吞世权杖",
         name_en="Devourer's Scepter",
@@ -109,7 +109,7 @@ LEGENDARY_ARMAMENTS: Tuple[Collectible, ...] = (
         missable=True,
     ),
     Collectible(
-        item_id=ITEM_TYPE_WEAPON | 4050000,
+        item_id=ITEM_TYPE_WEAPON | 4080000,
         category="armament",
         name_zh="遗迹大剑",
         name_en="Ruins Greatsword",
@@ -119,7 +119,7 @@ LEGENDARY_ARMAMENTS: Tuple[Collectible, ...] = (
         how_ja="ケイリッド・赤獅子城：広場のボス「混種の戦士＆坩堝の騎士」を撃破して入手（祭り開催中はラダーン撃破後にジェーレンと会話してリセット）。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_WEAPON | 7120000,
+        item_id=ITEM_TYPE_WEAPON | 7100000,
         category="armament",
         name_zh="日蚀钩剑",
         name_en="Eclipse Shotel",
@@ -129,7 +129,7 @@ LEGENDARY_ARMAMENTS: Tuple[Collectible, ...] = (
         how_ja="巨人たちの山嶺・ソールの城砦：「日蝕教会」祝福の正面の祭壇で拾う。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_WEAPON | 4020000,
+        item_id=ITEM_TYPE_WEAPON | 4100000,
         category="armament",
         name_zh="剑骸大剑",
         name_en="Grafted Blade Greatsword",
@@ -155,7 +155,7 @@ LEGENDARY_ASHES: Tuple[Collectible, ...] = (
         how_ja="永遠の都ノクローン：夜の神域で石剣の鍵を使って封印を解き、奥の宝箱から入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 212000,
+        item_id=ITEM_TYPE_GOODS | 200000,
         category="ash",
         name_zh="黑刀狄希",
         name_en="Black Knife Tiche",
@@ -165,7 +165,7 @@ LEGENDARY_ASHES: Tuple[Collectible, ...] = (
         how_ja="月光の祭壇・刃の長の封牢：ボス「黒き刃の長、アレクトー」を撃破して入手（ラニイベント進行が必要）。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 260000,
+        item_id=ITEM_TYPE_GOODS | 257000,
         category="ash",
         name_zh="红狮子骑士奥加",
         name_en="Redmane Knight Ogha",
@@ -175,7 +175,7 @@ LEGENDARY_ASHES: Tuple[Collectible, ...] = (
         how_ja="ケイリッド・英霊たちの地下墓（ラダーン戦場の北端）：ボス「腐敗した樹霊」を撃破して入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 204000,
+        item_id=ITEM_TYPE_GOODS | 258000,
         category="ash",
         name_zh="无头骑士露缇尔",
         name_en="Lhutel the Headless",
@@ -185,7 +185,7 @@ LEGENDARY_ASHES: Tuple[Collectible, ...] = (
         how_ja="啜り泣きの半島・霊廟ヶ原の地下墓：ボス「墓所影」を撃破して入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 259000,
+        item_id=ITEM_TYPE_GOODS | 256000,
         category="ash",
         name_zh="古龙骑士克里斯托福",
         name_en="Ancient Dragon Knight Kristoff",
@@ -195,7 +195,7 @@ LEGENDARY_ASHES: Tuple[Collectible, ...] = (
         how_ja="アルター高原・貴き者の英雄墓：ボス「ザミェルの古英雄」を撃破して入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 261000,
+        item_id=ITEM_TYPE_GOODS | 223000,
         category="ash",
         name_zh="尊腐骑士芬雷",
         name_en="Cleanrot Knight Finlay",
@@ -211,7 +211,7 @@ LEGENDARY_ASHES: Tuple[Collectible, ...] = (
 # ---------------------------------------------------------------------------
 LEGENDARY_SPELLS: Tuple[Collectible, ...] = (
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 4020,
+        item_id=ITEM_TYPE_GOODS | 4200,
         category="spell",
         name_zh="彗星亚兹勒",
         name_en="Comet Azur",
@@ -221,7 +221,7 @@ LEGENDARY_SPELLS: Tuple[Collectible, ...] = (
         how_ja="ゲルミア火山：「源流の魔術師アズール」祝福でアズールに話しかけて入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 4120,
+        item_id=ITEM_TYPE_GOODS | 4210,
         category="spell",
         name_zh="创始雨",
         name_en="Founding Rain of Stars",
@@ -231,7 +231,7 @@ LEGENDARY_SPELLS: Tuple[Collectible, ...] = (
         how_ja="巨人たちの山嶺・異端の魔術師塔：見えない橋を渡って塔の最上階の宝箱から入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 4520,
+        item_id=ITEM_TYPE_GOODS | 4220,
         category="spell",
         name_zh="毁灭流星",
         name_en="Stars of Ruin",
@@ -241,7 +241,7 @@ LEGENDARY_SPELLS: Tuple[Collectible, ...] = (
         how_ja="ケイリッド・サリアの隠し洞窟：セレンイベントで封印の鍵を入手し、最奥の「源流の魔術師ルーサット」と話して入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 4240,
+        item_id=ITEM_TYPE_GOODS | 4361,
         category="spell",
         name_zh="菈妮的暗月",
         name_en="Ranni's Dark Moon",
@@ -251,7 +251,7 @@ LEGENDARY_SPELLS: Tuple[Collectible, ...] = (
         how_ja="月光の祭壇・ヒエロナの魔術師塔：三体の大賢獣の謎を解き、最上階の宝箱から入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 6030,
+        item_id=ITEM_TYPE_GOODS | 6720,
         category="spell",
         name_zh="艾尔登流星",
         name_en="Elden Stars",
@@ -261,7 +261,7 @@ LEGENDARY_SPELLS: Tuple[Collectible, ...] = (
         how_ja="深き根の底：「大滝壺」から根を伝って巨大蟻の洞窟へ入り、奥の遺体から拾う。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 6210,
+        item_id=ITEM_TYPE_GOODS | 6110,
         category="spell",
         name_zh="恶神火焰",
         name_en="Flame of the Fell God",
@@ -271,7 +271,7 @@ LEGENDARY_SPELLS: Tuple[Collectible, ...] = (
         how_ja="リエーニエ・盗人の封牢：ボス「火の盗人、アダン」を撃破して入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_GOODS | 7030,
+        item_id=ITEM_TYPE_GOODS | 7090,
         category="spell",
         name_zh="桂奥尔的咆哮",
         name_en="Greyoll's Roar",
@@ -287,7 +287,7 @@ LEGENDARY_SPELLS: Tuple[Collectible, ...] = (
 # ---------------------------------------------------------------------------
 LEGENDARY_TALISMANS: Tuple[Collectible, ...] = (
     Collectible(
-        item_id=ITEM_TYPE_ACCESSORY | 3060,
+        item_id=ITEM_TYPE_ACCESSORY | 3070,
         category="talisman",
         name_zh="拉达冈的肖像",
         name_en="Radagon Icon",
@@ -297,7 +297,7 @@ LEGENDARY_TALISMANS: Tuple[Collectible, ...] = (
         how_ja="魔術学院レアルカリア：「討論室」から中庭へ出て右手の手すりを越え、梯子で2階の宝箱へ。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_ACCESSORY | 1060,
+        item_id=ITEM_TYPE_ACCESSORY | 1051,
         category="talisman",
         name_zh="拉达冈的糜烂烙印",
         name_en="Radagon's Soreseal",
@@ -307,7 +307,7 @@ LEGENDARY_TALISMANS: Tuple[Collectible, ...] = (
         how_ja="ケイリッド・ファロス砦：屋根から穴を降りて梁を進み、奥の部屋の遺体から拾う。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_ACCESSORY | 1070,
+        item_id=ITEM_TYPE_ACCESSORY | 1221,
         category="talisman",
         name_zh="玛莉卡的糜烂烙印",
         name_en="Marika's Soreseal",
@@ -317,7 +317,7 @@ LEGENDARY_TALISMANS: Tuple[Collectible, ...] = (
         how_ja="聖樹の支えエブレフェール：下層の王族の幽鬼が徘徊する通路の奥で石剣の鍵を使って入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_ACCESSORY | 4000,
+        item_id=ITEM_TYPE_ACCESSORY | 4003,
         category="talisman",
         name_zh="龙徽大盾护符",
         name_en="Dragoncrest Greatshield Talisman",
@@ -327,7 +327,7 @@ LEGENDARY_TALISMANS: Tuple[Collectible, ...] = (
         how_ja="聖樹の支えエブレフェール：「排水路」から木の根で教会の屋根へ上り、穴から梁へ降りた先の宝箱。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_ACCESSORY | 2050,
+        item_id=ITEM_TYPE_ACCESSORY | 3090,
         category="talisman",
         name_zh="葛孚雷的肖像",
         name_en="Godfrey Icon",
@@ -337,7 +337,7 @@ LEGENDARY_TALISMANS: Tuple[Collectible, ...] = (
         how_ja="アルター高原・黄金の一族の封牢：ボス「接ぎ木のゴドフロア」を撃破して入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_ACCESSORY | 3090,
+        item_id=ITEM_TYPE_ACCESSORY | 1140,
         category="talisman",
         name_zh="诺克斯黛拉之月",
         name_en="Moon of Nokstella",
@@ -347,7 +347,7 @@ LEGENDARY_TALISMANS: Tuple[Collectible, ...] = (
         how_ja="永遠の都ノクステラ：最上部の大聖堂の玉座の下にある宝箱から入手。",
     ),
     Collectible(
-        item_id=ITEM_TYPE_ACCESSORY | 3070,
+        item_id=ITEM_TYPE_ACCESSORY | 3060,
         category="talisman",
         name_zh="古王护符",
         name_en="Old Lord's Talisman",
@@ -466,7 +466,7 @@ ACHIEVEMENTS: Tuple[AchievementDef, ...] = (
         guide_zh="盖利德·红狮子城参加拉塔恩祭典，在哭泣沙丘击败「碎星」拉塔恩。",
         guide_en="Trigger the Radahn Festival at Redmane Castle (Caelid) and defeat Starscourge Radahn.",
         guide_ja="ケイリッド・赤獅子城の祭りに参加し、「星砕きのラダーン」を撃破する。",
-        boss_flag=1052520800,
+        boss_flag=1252380800,
     ),
     AchievementDef(
         ach_id="ACH06",
@@ -689,7 +689,7 @@ ACHIEVEMENTS: Tuple[AchievementDef, ...] = (
         guide_zh="巨人山顶东侧击败「火焰巨人」，随后前往巨人火焰大锅。",
         guide_en="Defeat the Fire Giant in the eastern Mountaintops of the Giants.",
         guide_ja="巨人たちの山嶺東部で「火の巨人」を撃破する。",
-        boss_flag=1052520801,
+        boss_flag=1252520800,
     ),
     AchievementDef(
         ach_id="ACH22",

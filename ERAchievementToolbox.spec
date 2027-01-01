@@ -61,6 +61,16 @@ a = Analysis(
     noarchive=False,
     optimize=0,
 )
+# 即使后续新增资源目录，也禁止把游戏文件、存档、备份和本机缓存打入单文件。
+for member, source, _ in [*a.datas, *a.binaries]:
+    for entry in (Path(member), Path(source)):
+        parts = {part.lower() for part in entry.parts}
+        name = entry.name.lower()
+        if (parts & {"backup", "save_backups", "cache"}
+                or name.startswith(("regulation.bin", "data0.bdt"))
+                or any(ext in Path(name).suffixes for ext in (".sl2", ".co2", ".pak", ".utoc", ".ucas"))):
+            raise SystemExit(f"禁止分发的文件：{member}")
+
 pyz = PYZ(a.pure)
 
 exe = EXE(

@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import venv
@@ -75,10 +74,6 @@ def build() -> Path:
         raise SystemExit("内置界面资源不完整，已停止打包。")
 
     python = ensure_build_python()
-    for leftover in (ROOT / "build", ROOT / "dist"):
-        if leftover.exists():
-            shutil.rmtree(leftover)
-
     _run([str(python), "-m", "PyInstaller", "--noconfirm", "--clean", str(SPEC)])
     if not DIST_EXE.is_file():
         raise SystemExit(f"打包完成但未找到输出文件：{DIST_EXE}")

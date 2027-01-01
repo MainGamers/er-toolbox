@@ -34,6 +34,8 @@ from ..guide.localize import (
     status_name,
 )
 from ..guide.steam_icons import load_achievement_icon_sources
+from ..guide.catalog import all_trackable_ids
+from ..guide.save import select_save
 from ..guide.tracker import AchievementStatus, GuideReport, build_report
 from ..i18n import current_preference, ensure_initialized, i18n_payload, set_preference, t
 from ..keyitems.tracker import KeyItemReport, build_key_report
@@ -120,7 +122,7 @@ class ToolboxController:
     def _maybe_run_startup_backup(self) -> None:
         if not self.save_backups.config.auto_backup_on_startup:
             return
-        if self.report and self.report.save_path and self.report.save_path.is_file():
+        if self.report and self.report.characters and self.report.save_path and self.report.save_path.is_file():
             try:
                 char = self.report.character
                 self.save_backups.create_snapshot(
@@ -172,12 +174,13 @@ class ToolboxController:
 
     def refresh(self, *, user_initiated: bool = True) -> Dict[str, object]:
         del user_initiated
-        self.report = build_report(save_path=self.custom_save_path, slot_index=self.slot_index)
+        selection = select_save(self.custom_save_path, self.slot_index, all_trackable_ids())
+        self.report = build_report(selection=selection)
         if self.report.character is not None:
             self.slot_index = self.report.character.index
-        self.gear_report = build_gear_report(save_path=self.custom_save_path, slot_index=self.slot_index)
-        self.key_report = build_key_report(save_path=self.custom_save_path, slot_index=self.slot_index)
-        self.boss_report = build_boss_report(save_path=self.custom_save_path, slot_index=self.slot_index)
+        self.gear_report = build_gear_report(selection=selection)
+        self.key_report = build_key_report(selection=selection)
+        self.boss_report = build_boss_report(selection=selection)
         if self._on_report_updated:
             self._on_report_updated(self.report, self.pinned_achievement())
         return self.get_state()

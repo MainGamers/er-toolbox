@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -71,16 +72,16 @@ class TestEldenRingToolbox(unittest.TestCase):
                 level=175,
                 runes=123456,
                 owned_encoded_ids=[
-                    # Upgraded +10 Sword of Night and Flame (2150000 + 10)
-                    ITEM_TYPE_WEAPON | 2150010,
+                    # Upgraded +10 Sword of Night and Flame (2140000 + 10)
+                    ITEM_TYPE_WEAPON | 2140010,
                     # Mimic Tear Ashes
-                    ITEM_TYPE_GOODS | 207000,
+                    ITEM_TYPE_GOODS | 207010,
                     # Comet Azur
-                    ITEM_TYPE_GOODS | 4020,
+                    ITEM_TYPE_GOODS | 4200,
                     # Radagon Icon
-                    ITEM_TYPE_ACCESSORY | 3060,
+                    ITEM_TYPE_ACCESSORY | 3070,
                     # White Mask
-                    ITEM_TYPE_PROTECTOR | 1100000,
+                    ITEM_TYPE_PROTECTOR | 680000,
                     # Godrick's Great Rune + Whetstone Knife
                     ITEM_TYPE_GOODS | 191,
                     ITEM_TYPE_GOODS | 8590,
@@ -92,11 +93,11 @@ class TestEldenRingToolbox(unittest.TestCase):
                 },
             )
 
-            save = load_save(sl2, [ITEM_TYPE_WEAPON | 2150000, ITEM_TYPE_GOODS | 207000])
+            save = load_save(sl2, [ITEM_TYPE_WEAPON | 2140000, ITEM_TYPE_GOODS | 207000])
             self.assertEqual(len(save.occupied_slots), 1)
             self.assertEqual(save.occupied_slots[0].name, "Melina")
             self.assertEqual(save.occupied_slots[0].level, 175)
-            self.assertIn(ITEM_TYPE_WEAPON | 2150000, save.occupied_slots[0].owned_ids)
+            self.assertIn(ITEM_TYPE_WEAPON | 2140000, save.occupied_slots[0].owned_ids)
 
             guide_rep = build_report(save_path=sl2)
             self.assertEqual(guide_rep.total_count, 42)
@@ -120,6 +121,80 @@ class TestEldenRingToolbox(unittest.TestCase):
             self.assertEqual(boss_rep.defeated_count, 3)
             self.assertEqual(boss_rep.group_defeated["dlc_sote"], 1)
             self.assertIn("Melina", format_boss_report_text(boss_rep))
+
+    def test_real_layout_boundaries(self) -> None:
+        from er_toolbox.guide.save import SaveError, collect_owned_ids, parse_slot
+        from er_toolbox.guide.flags import flag_offset, read_event_flag
+        from er_toolbox.bosses.catalog import all_bosses
+        from er_toolbox.keyitems.catalog import all_key_items
+
+        self.assertEqual(flag_offset(10000800), (11067 * 125 + 100, 7))
+        self.assertEqual(flag_offset(1252380800), (13686 * 125 + 100, 7))
+        self.assertEqual(flag_offset(2048440800), (1071 * 125 + 100, 7))
+        self.assertEqual(len({b.flag_id for b in all_bosses()}), 41)
+        for fid in [b.flag_id for b in all_bosses()] + [f for i in all_key_items() for f in i.flags]:
+            self.assertIsNotNone(flag_offset(fid))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = build_synthetic_sl2(
+                Path(tmp) / "ER0000.sl2", ng_cycle=4, runes=1234,
+                storage_ids=[2140010, ITEM_TYPE_GOODS | 207010],
+                event_flags={1252380800: True, 60701: True},
+            )
+            char = load_save(path).occupied_slots[0]
+            self.assertEqual((char.ng_cycle, char.runes), (4, 1234))
+            raw = char.raw + b"ER_NG_CYCLE:" + (3090000).to_bytes(4, "little") + b"ERFLAGS1"
+            self.assertEqual(collect_owned_ids(raw, [2140000, 3090000, ITEM_TYPE_GOODS | 207000])[0],
+                             {2140000, ITEM_TYPE_GOODS | 207000})
+            self.assertTrue(read_event_flag(raw, 1252380800))
+            self.assertFalse(read_event_flag(raw, 1252520800))
+            self.assertIsNone(read_event_flag(raw, 99999999))
+            self.assertIsNone(read_event_flag(raw[:50000], 10000800))
+            self.assertTrue(next(k.owned for k in build_key_report(path).items if k.item.item_id == 8951))
+            with self.assertRaises(SaveError):
+                parse_slot(raw.replace(b"FACE", b"----", 1))
+
+    def test_invalid_save_is_not_missing_progress(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = build_synthetic_sl2(Path(tmp) / "ER0000.sl2")
+            report = build_boss_report(path, slot_index=8)
+            self.assertFalse(report.scan_ok)
+            self.assertTrue(all(b.defeated is None for b in report.bosses))
+            path.write_bytes(b"BND4")
+            self.assertFalse(build_gear_report(path).scan_ok)
+            self.assertFalse(build_key_report(path).scan_ok)
+            self.assertFalse(any(a.missing for a in build_report(path).achievements))
+
+    @unittest.skipUnless(os.environ.get("ER_TEST_SAVE"), "未指定只读验收存档")
+    def test_local_save_cross_checks(self) -> None:
+        from er_toolbox.guide.flags import read_event_flag
+        from er_toolbox.bosses.catalog import all_bosses
+
+        # 对照各地图 Boss 旗标和独立的全局击败标记，来源见 README。
+        global_flags = {
+            10000800: 9101, 14000800: 9118, 1252380800: 9130, 12090800: 9133,
+            12040800: 9108, 12030850: 9111, 16000800: 9122, 11000800: 9104,
+            1252520800: 9131, 12050800: 9112, 13000830: 9115, 13000800: 9116,
+            15000800: 9120, 11050800: 9107, 19000800: 9123, 10000850: 9100,
+            1043300800: 9180, 14000850: 9117, 1035500800: 9181, 39200800: 9126,
+            1039540800: 9182, 16000850: 9121, 11000850: 9105, 35000800: 9125,
+            12080800: 9132, 12010800: 9109, 12020850: 9134, 12020800: 9110,
+            1051570800: 9184, 15000850: 9119, 13000850: 9114, 20000800: 9140,
+            2048440800: 9190, 22000800: 9148, 2049480800: 9164, 2050480800: 9162,
+            21010800: 9146, 2044450800: 9160, 28000800: 9156, 25000800: 9155,
+            20010800: 9143,
+        }
+        self.assertEqual(set(global_flags), {b.flag_id for b in all_bosses()})
+        slots = load_save(Path(os.environ["ER_TEST_SAVE"])).occupied_slots
+        self.assertTrue(slots)
+        for slot in slots:
+            def read(fid: int):
+                return read_event_flag(slot.raw, fid, slot.flag_offset)
+            if slot.ng_cycle <= 8:
+                self.assertTrue(read(50 + slot.ng_cycle))
+            for fid, global_id in global_flags.items():
+                with self.subTest(index=slot.index, flag=fid):
+                    self.assertIsNotNone(read(fid))
+                    self.assertEqual(read(fid), read(global_id))
 
     def test_drop_mod_patch_and_restore(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

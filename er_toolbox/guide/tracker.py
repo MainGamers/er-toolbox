@@ -23,7 +23,7 @@ from .localize import (
     status_hint,
     status_name,
 )
-from .save import CharacterSlot, SaveFile, find_save_files, load_save
+from .save import CharacterSlot, SaveSelection, select_save
 from .steam import SteamAchievement, SteamError, find_steam_user_stats_path, load_steam_achievements
 
 
@@ -92,7 +92,7 @@ def _scan_category(slot: Optional[CharacterSlot], category: str) -> List[Collect
     owned_ids = slot.owned_ids if slot else set()
     results: List[CollectibleStatus] = []
     for item in items:
-        owned = (item.item_id in owned_ids) if slot is not None else False
+        owned = (item.item_id in owned_ids) if slot is not None else None
         results.append(CollectibleStatus(item, owned, "save"))
     return results
 
@@ -100,23 +100,12 @@ def _scan_category(slot: Optional[CharacterSlot], category: str) -> List[Collect
 def build_report(
     save_path: Optional[Path] = None,
     slot_index: Optional[int] = None,
+    *,
+    selection: Optional[SaveSelection] = None,
 ) -> GuideReport:
     steam_items, steam_error = _steam_map()
-    saves = [save_path] if save_path else find_save_files()
-    save: Optional[SaveFile] = None
-    if saves and saves[0].is_file():
-        try:
-            save = load_save(saves[0], all_trackable_ids())
-        except Exception:
-            save = None
-
-    characters = save.occupied_slots if save else []
-    character: Optional[CharacterSlot] = None
-    if characters:
-        if slot_index is None:
-            character = max(characters, key=lambda c: (c.level, c.play_time_seconds))
-        else:
-            character = next((c for c in characters if c.index == slot_index), characters[0])
+    selected = selection or select_save(save_path, slot_index, all_trackable_ids())
+    character = selected.character
 
     statuses: List[AchievementStatus] = []
     unlocked_count = 0
@@ -129,18 +118,18 @@ def build_report(
         if definition.collect_category:
             rows = _scan_category(character, definition.collect_category)
             status.owned = [row for row in rows if row.owned]
-            status.missing = [row for row in rows if not row.owned]
+            status.missing = [row for row in rows if row.owned is False]
             status.owned_count = len(status.owned)
-            status.total_count = len(rows)
+            status.total_count = len(rows) if character else 0
             status.hint_zh = status_hint(status)
         else:
             status.hint_zh = status_guide(status)
         statuses.append(status)
 
     return GuideReport(
-        save_path=save.path if save else None,
+        save_path=selected.path,
         character=character,
-        characters=characters,
+        characters=selected.characters,
         steam_available=bool(steam_items),
         steam_error=steam_error,
         achievements=statuses,

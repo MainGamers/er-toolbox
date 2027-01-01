@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from ..guide.flags import find_flag_blob, read_event_flag
-from ..guide.save import CharacterSlot, SaveFile, find_save_files, load_save
+from ..guide.flags import read_event_flag
+from ..guide.save import CharacterSlot, SaveSelection, select_save
 from ..i18n import t
 from .catalog import CATEGORY_ORDER, KeyItem, all_key_items, catalog_counts
 from .icons import key_icon_src
@@ -37,21 +37,15 @@ class KeyItemReport:
     scan_ok: bool = False
 
 
-def _flag_hits(plain: bytes, flags: tuple, blob: Optional[int]) -> int:
-    hits = 0
-    for flag_id in flags:
-        if read_event_flag(plain, flag_id, blob):
-            hits += 1
-    return hits
-
-
 def _status_for(item: KeyItem, owned_goods: Dict[int, int], plain: bytes, blob: Optional[int]) -> KeyItemStatus:
     held = 0
     for goods_id in item.all_ids:
         held = max(held, owned_goods.get(goods_id, 0))
-    flag_count = _flag_hits(plain, item.flags, blob) if item.flags else 0
+    flags = [read_event_flag(plain, fid, blob) for fid in item.flags]
     total = max(item.total, 1)
-    owned = held > 0 or flag_count > 0
+    owned = held > 0 or any(flags)
+    if not owned and None in flags:
+        owned = None
     return KeyItemStatus(
         item=item,
         owned=owned,
@@ -65,32 +59,17 @@ def _status_for(item: KeyItem, owned_goods: Dict[int, int], plain: bytes, blob: 
 def build_key_report(
     save_path: Optional[Path] = None,
     slot_index: Optional[int] = None,
+    *,
+    selection: Optional[SaveSelection] = None,
 ) -> KeyItemReport:
     catalog = all_key_items()
     counts = catalog_counts()
-    path = save_path
-    if path is None:
-        found = find_save_files()
-        path = found[0] if found else None
+    selected = selection or select_save(save_path, slot_index)
+    character = selected.character
 
-    save: Optional[SaveFile] = None
-    if path and path.is_file():
-        try:
-            save = load_save(path)
-        except Exception:
-            save = None
-
-    characters = save.occupied_slots if save else []
-    character = None
-    if characters:
-        if slot_index is not None:
-            character = next((c for c in characters if c.index == slot_index), characters[0])
-        else:
-            character = max(characters, key=lambda c: (c.level, c.play_time_seconds))
-
-    owned_goods = collect_owned_key_goods(character.raw) if character and character.raw else None
+    owned_goods = collect_owned_key_goods(character.inventory) if character and character.raw else None
     scan_ok = owned_goods is not None
-    blob = find_flag_blob(character.raw) if scan_ok and character and character.raw else None
+    blob = character.flag_offset if character else None
 
     statuses: List[KeyItemStatus] = []
     owned_count = 0
@@ -107,15 +86,15 @@ def build_key_report(
         statuses.append(status)
 
     return KeyItemReport(
-        save_path=path,
+        save_path=selected.path,
         character=character,
-        characters=characters,
+        characters=selected.characters,
         items=statuses,
         owned_count=owned_count,
         total_count=len(catalog),
         category_owned=category_owned,
         category_total=category_total,
-        scan_ok=scan_ok,
+        scan_ok=scan_ok and all(s.owned is not None for s in statuses),
     )
 
 
@@ -137,6 +116,6 @@ def format_key_report_text(report: KeyItemReport, *, only_missing: bool = True) 
     for status in report.items:
         if only_missing and status.owned:
             continue
-        mark = t("keys.owned") if status.owned else t("keys.missing")
+        mark = t("gear.unknown") if status.owned is None else t("keys.owned" if status.owned else "keys.missing")
         lines.append(f"[{mark}] {status.item.name()} — {status.item.how()}")
     return "\n".join(lines) + "\n"

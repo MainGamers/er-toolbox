@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from ..guide.save import CharacterSlot, SaveFile, find_save_files, load_save
+from ..guide.save import CharacterSlot, SaveSelection, select_save
 from ..i18n import t
 from .catalog import CATEGORY_ORDER, GearItem, all_gear_items, catalog_counts
 from .icons import gear_icon_src
@@ -49,30 +49,15 @@ def _owned_for_item(item: GearItem, weapons, armor, talismans, ashes) -> bool:
 def build_gear_report(
     save_path: Optional[Path] = None,
     slot_index: Optional[int] = None,
+    *,
+    selection: Optional[SaveSelection] = None,
 ) -> GearReport:
     catalog = all_gear_items()
     counts = catalog_counts()
-    path = save_path
-    if path is None:
-        found = find_save_files()
-        path = found[0] if found else None
+    selected = selection or select_save(save_path, slot_index)
+    character = selected.character
 
-    save: Optional[SaveFile] = None
-    if path and path.is_file():
-        try:
-            save = load_save(path)
-        except Exception:
-            save = None
-
-    characters = save.occupied_slots if save else []
-    character = None
-    if characters:
-        if slot_index is not None:
-            character = next((c for c in characters if c.index == slot_index), characters[0])
-        else:
-            character = max(characters, key=lambda c: (c.level, c.play_time_seconds))
-
-    owned_sets = collect_owned_gear(character.raw) if character and character.raw else None
+    owned_sets = collect_owned_gear(character.inventory) if character and character.raw else None
     scan_ok = owned_sets is not None
     weapons, armor, talismans, ashes = owned_sets if owned_sets else (set(), set(), set(), set())
 
@@ -92,15 +77,15 @@ def build_gear_report(
         statuses.append(GearStatus(item=item, owned=owned, icon=gear_icon_src(item)))
 
     return GearReport(
-        save_path=path,
+        save_path=selected.path,
         character=character,
-        characters=characters,
+        characters=selected.characters,
         items=statuses,
         owned_count=owned_count,
         total_count=len(catalog),
         category_owned=category_owned,
         category_total=category_total,
-        scan_ok=scan_ok,
+        scan_ok=scan_ok and all(s.owned is not None for s in statuses),
     )
 
 
@@ -122,7 +107,7 @@ def format_gear_report_text(report: GearReport, *, only_missing: bool = True) ->
     for status in report.items:
         if only_missing and status.owned:
             continue
-        mark = t("gear.owned") if status.owned else t("gear.missing")
+        mark = t("gear.unknown") if status.owned is None else t("gear.owned" if status.owned else "gear.missing")
         tag_text = "/".join(gear_display_labels(status.item.tags, status.item.ng_cycle))
         suffix = f" [{tag_text}]" if tag_text else ""
         lines.append(f"[{mark}] {status.item.name()}{suffix} — {status.item.how()}")

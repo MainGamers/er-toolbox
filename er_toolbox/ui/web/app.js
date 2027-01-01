@@ -156,15 +156,15 @@
     launchBtn.title = state.game_detected ? I18N.t('ov.launch_game_ready') : I18N.t('ov.launch_game_missing');
 
     const g = state.gear || {};
-    $('ov-gear-val').textContent = `${g.owned_count || 0} / ${g.total_count || 0}`;
+    $('ov-gear-val').textContent = g.scan_ok ? `${g.owned_count || 0} / ${g.total_count || 0}` : I18N.t('gear.unknown');
     $('ov-gear-bar').style.width = (g.total_count ? ((g.owned_count || 0) / g.total_count) * 100 : 0) + '%';
 
     const k = state.keys || {};
-    $('ov-keys-val').textContent = `${k.owned_count || 0} / ${k.total_count || 0}`;
+    $('ov-keys-val').textContent = k.scan_ok ? `${k.owned_count || 0} / ${k.total_count || 0}` : I18N.t('gear.unknown');
     $('ov-keys-bar').style.width = (k.total_count ? ((k.owned_count || 0) / k.total_count) * 100 : 0) + '%';
 
     const b = state.bosses || {};
-    $('ov-boss-val').textContent = `${b.defeated_count || 0} / ${b.total_count || 0}`;
+    $('ov-boss-val').textContent = b.scan_ok ? `${b.defeated_count || 0} / ${b.total_count || 0}` : I18N.t('boss.unknown');
     $('ov-boss-bar').style.width = (b.total_count ? ((b.defeated_count || 0) / b.total_count) * 100 : 0) + '%';
 
     const d = state.drop || {};
@@ -303,7 +303,7 @@
     });
     const sumEl = $('gear-summary');
     if (sumEl) {
-      sumEl.textContent = I18N.t('gear.summary', {
+      sumEl.textContent = !state.gear.scan_ok ? I18N.t('gear.unknown') : I18N.t('gear.summary', {
         shown: items.length,
         total: allItems.length,
         owned: state.gear.owned_count || 0,
@@ -355,7 +355,7 @@
     });
     const sumEl = $('keys-summary');
     if (sumEl) {
-      sumEl.textContent = I18N.t('keys.summary', {
+      sumEl.textContent = !state.keys.scan_ok ? I18N.t('gear.unknown') : I18N.t('keys.summary', {
         shown: items.length,
         total: allItems.length,
         owned: state.keys.owned_count || 0,
@@ -407,7 +407,7 @@
     });
     const sumEl = $('boss-summary');
     if (sumEl) {
-      sumEl.textContent = I18N.t('boss.summary', {
+      sumEl.textContent = !state.bosses.scan_ok ? I18N.t('boss.unknown') : I18N.t('boss.summary', {
         shown: list.length,
         total: allBosses.length,
         defeated: state.bosses.defeated_count || 0,

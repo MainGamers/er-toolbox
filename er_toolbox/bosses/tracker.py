@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from ..guide.flags import find_flag_blob, read_event_flag
-from ..guide.save import CharacterSlot, SaveFile, find_save_files, load_save
+from ..guide.flags import read_event_flag
+from ..guide.save import CharacterSlot, SaveSelection, select_save
 from ..i18n import t
 from .catalog import GROUP_ORDER, BossDef, all_bosses, boss_group_counts
 
@@ -34,31 +34,16 @@ class BossReport:
 def build_boss_report(
     save_path: Optional[Path] = None,
     slot_index: Optional[int] = None,
+    *,
+    selection: Optional[SaveSelection] = None,
 ) -> BossReport:
     catalog = all_bosses()
     group_total = boss_group_counts()
 
-    path = save_path
-    if path is None:
-        found = find_save_files()
-        path = found[0] if found else None
+    selected = selection or select_save(save_path, slot_index)
+    character = selected.character
 
-    save: Optional[SaveFile] = None
-    if path and path.is_file():
-        try:
-            save = load_save(path)
-        except Exception:
-            save = None
-
-    characters = save.occupied_slots if save else []
-    character: Optional[CharacterSlot] = None
-    if characters:
-        if slot_index is not None:
-            character = next((c for c in characters if c.index == slot_index), characters[0])
-        else:
-            character = max(characters, key=lambda c: (c.level, c.play_time_seconds))
-
-    blob = find_flag_blob(character.raw) if (character and character.raw) else None
+    blob = character.flag_offset if character else None
     scan_ok = blob is not None
 
     statuses: List[BossStatus] = []
@@ -69,23 +54,22 @@ def build_boss_report(
         if not scan_ok or character is None:
             defeated: Optional[bool] = None
         else:
-            val = read_event_flag(character.raw, boss.flag_id, blob)
-            defeated = bool(val) if val is not None else False
+            defeated = read_event_flag(character.raw, boss.flag_id, blob)
         if defeated:
             defeated_count += 1
             group_defeated[boss.group] = group_defeated.get(boss.group, 0) + 1
         statuses.append(BossStatus(boss=boss, defeated=defeated))
 
     return BossReport(
-        save_path=path,
+        save_path=selected.path,
         character=character,
-        characters=characters,
+        characters=selected.characters,
         bosses=statuses,
         defeated_count=defeated_count,
         total_count=len(catalog),
         group_defeated=group_defeated,
         group_total=group_total,
-        scan_ok=scan_ok,
+        scan_ok=scan_ok and all(s.defeated is not None for s in statuses),
     )
 
 
@@ -107,7 +91,7 @@ def format_boss_report_text(report: BossReport, *, only_remaining: bool = False)
     for status in report.bosses:
         if only_remaining and status.defeated:
             continue
-        mark = t("boss.defeated") if status.defeated else t("boss.remaining")
+        mark = t("boss.unknown") if status.defeated is None else t("boss.defeated" if status.defeated else "boss.remaining")
         group_label = t(f"boss.group_{status.boss.group}")
         lines.append(f"[{mark}] {status.boss.name()} ({status.boss.area()} · {group_label})")
     return "\n".join(lines) + "\n"

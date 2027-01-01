@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from typing import Optional, Set, Tuple
+from typing import Set, Tuple
 
 from ..guide.save import (
     ITEM_TYPE_ACCESSORY,
     ITEM_TYPE_GOODS,
     ITEM_TYPE_PROTECTOR,
     ITEM_TYPE_WEAPON,
-    collect_owned_ids,
+    match_inventory,
 )
 from .catalog import all_gear_items
 
@@ -26,13 +26,11 @@ def _encoded_id(category: str, item_id: int) -> int:
     return item_id
 
 
-def collect_owned_gear(plain: bytes) -> Optional[Tuple[Set[int], Set[int], Set[int], Set[int]]]:
-    """Return ``(weapons, armor, talismans, ashes)`` owned param ID sets, or None if unavailable."""
-    if not plain:
-        return None
+def collect_owned_gear(inventory: dict[int, int]) -> Tuple[Set[int], Set[int], Set[int], Set[int]]:
+    """从同一角色的已解析库存筛出四类装备。"""
     items = all_gear_items()
     wanted = [_encoded_id(it.category, it.item_id) for it in items]
-    owned_encoded, _ = collect_owned_ids(plain, wanted)
+    owned_encoded, _ = match_inventory(inventory, wanted)
 
     weapons: Set[int] = set()
     armor: Set[int] = set()
