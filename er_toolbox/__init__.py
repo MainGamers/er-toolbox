@@ -5,7 +5,7 @@ in-game click-through overlay, local save backup manager, and optional
 offline drop-rate helper for Elden Ring.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"
 PACKAGED_EXE_BASENAME = "ERAchievementGuide"
 
 

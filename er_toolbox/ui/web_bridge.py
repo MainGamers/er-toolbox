@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 from typing import Callable, Dict, List, Optional, Sequence
 
+from ..storage import StorageSettings
 from .. import __version__
 from ..bosses.tracker import BossReport, build_boss_report
 from ..drop.locate import find_er_regulation_candidates, launch_local_er, resolve_er_game_exe
@@ -62,7 +63,7 @@ def _open_in_explorer(path: Path, *, select_file: bool = False) -> None:
         os.startfile(str(target))  # type: ignore[attr-defined]
 
 
-class ToolboxController:
+class ToolboxController(StorageSettings):
     """Stateful backend service exposed to WebView2 JS via pywebview.api."""
 
     def __init__(

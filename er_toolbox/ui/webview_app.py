@@ -359,3 +359,4 @@ def run_webview_toolbox(
     finally:
         stop_hotkeys.set()
         hud_thread.stop()
+    controller._finish_cleanup()

@@ -44,8 +44,8 @@ class TestEldenRingToolbox(unittest.TestCase):
         reset_for_tests(preference="zh-CN", locale_code="zh-CN")
 
     def test_version_and_exe_name(self) -> None:
-        self.assertEqual(__version__, "0.0.1")
-        self.assertEqual(packaged_exe_filename(), "ERAchievementGuide-0.0.1.exe")
+        self.assertEqual(__version__, "0.0.2")
+        self.assertEqual(packaged_exe_filename(), "ERAchievementGuide-0.0.2.exe")
 
     def test_catalog_counts(self) -> None:
         self.assertEqual(len(ACHIEVEMENTS), 42)
@@ -341,7 +341,7 @@ class TestEldenRingToolbox(unittest.TestCase):
             ctrl = ToolboxController(prefilled_regulation=reg, backup_root=tdir / "ctrl_backups")
             ctrl.custom_save_path = sl2
             state = ctrl.refresh()
-            self.assertEqual(state["version"], "0.0.1")
+            self.assertEqual(state["version"], "0.0.2")
             self.assertEqual(state["total_count"], 42)
             self.assertTrue(state["save_detected"])
             self.assertIsInstance(is_elden_ring_running(), bool)
@@ -356,7 +356,7 @@ class TestEldenRingToolbox(unittest.TestCase):
             root = Path(tmp)
             shared_exe_dir = root / "SharedTools"
             shared_exe_dir.mkdir()
-            fake_exe = shared_exe_dir / "ERAchievementGuide-0.0.1.exe"
+            fake_exe = shared_exe_dir / "ERAchievementGuide-0.0.2.exe"
             fake_exe.write_bytes(b"")
             fake_local = root / "LocalAppData"
 

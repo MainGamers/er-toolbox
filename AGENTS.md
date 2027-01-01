@@ -4,7 +4,7 @@
 
 ## 入口
 
-- `dist/ERAchievementGuide-<版本号>.exe`：独立桌面窗口程序（当前初始版本 `0.0.1` → `ERAchievementGuide-0.0.1.exe`）
+- `dist/ERAchievementGuide-<版本号>.exe`：独立桌面窗口程序（当前版本 `0.0.2` → `ERAchievementGuide-0.0.2.exe`）
 - `start_dev.bat`：始终用 Python 源码启动，读取当前 `er_toolbox/ui/web/` 最新界面
 - `start_toolbox.bat`：优先启动 `dist/` 下已打包 exe，无 exe 时回退到源码
 - `build_desktop.bat`：打包独立 exe，图标使用项目内 `logo/app.ico`（兼容上级工作区 `logo/app.ico`）

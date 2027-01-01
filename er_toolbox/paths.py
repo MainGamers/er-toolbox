@@ -206,9 +206,15 @@ def _migrate_legacy_exe_data_from(legacy_root: Path, target_root: Path) -> List[
     ):
         try:
             target_backup.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(legacy_manifest, target_manifest)
+            # 迁移后优先使用新目录的备份，旧版目录随时可能被移动。
+            record = json.loads(legacy_manifest.read_text(encoding="utf-8"))
+            local_backup = target_backup / "regulation.bin.original"
+            if local_backup.is_file():
+                record["local_backup_path"] = str(local_backup.resolve())
+            with target_manifest.open("x", encoding="utf-8") as stream:
+                json.dump(record, stream, ensure_ascii=False, indent=2)
             copied.append("backup/backup_manifest.json")
-        except OSError:
+        except (OSError, ValueError, TypeError):
             pass
 
     legacy_prefs = legacy_root / "output" / "ui_prefs.json"
